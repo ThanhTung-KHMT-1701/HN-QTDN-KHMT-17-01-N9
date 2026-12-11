@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="quan_ly_van_ban.FolderExplorer">
+        <div class="o_folder_explorer">
+            <div class="o_control_panel d-flex align-items-center">
+                <ol class="breadcrumb o_breadcrumb mb-0">
+                    <li class="breadcrumb-item">
+                        <a href="#" t-on-click.prevent="() => this._openFolder(false)">Thư mục gốc</a>
+                    </li>
+                    <t t-foreach="state.breadcrumb" t-as="crumb" t-key="crumb.id">
+                        <li t-if="crumb_index === state.breadcrumb.length - 1" class="breadcrumb-item active">
+                            <t t-esc="crumb.name"/>
+                        </li>
+                        <li t-else="" class="breadcrumb-item">
+                            <a href="#" t-on-click.prevent="() => this._onBreadcrumbClick(crumb.id)"><t t-esc="crumb.name"/></a>
+                        </li>
+                    </t>
+                </ol>
+                <div class="o_buttons ms-auto">
+                    <button class="btn btn-primary" t-on-click="_onCreateFolder">
+                        <i class="fa fa-plus"/> Tạo thư mục
+                    </button>
+                    <button class="btn btn-default" t-on-click="_onBackClick">
+                        <i class="fa fa-arrow-left"/> Quay lại
+                    </button>
+                </div>
+            </div>
+
+            <div class="o_content p-3">
+                <h4><i class="fa fa-folder-open-o"/> Thư mục con</h4>
+                <div class="o_folders_container">
+                    <t t-if="state.folders.length === 0">
+                        <div class="alert alert-info">Không có thư mục con</div>
+                    </t>
+                    <div class="row" t-else="">
+                        <div class="col-md-2 col-sm-3 col-xs-4" t-foreach="state.folders" t-as="folder" t-key="folder.id">
+                            <div class="oe_kanban_global_click"
+                                 t-on-click="() => this._onFolderClick(folder.id)"
+                                 style="cursor: pointer; text-align: center; padding: 15px; border: 1px solid #e0e0e0; border-radius: 8px; margin: 5px; background: white; transition: all 0.3s;">
+                                <div class="o_kanban_image">
+                                    <i class="fa fa-folder-open-o"
+                                       style="font-size: 64px; color: #f4c542; margin-bottom: 10px;"/>
+                                </div>
+                                <div class="oe_kanban_details">
+                                    <strong class="o_kanban_record_title" style="font-size: 14px; word-wrap: break-word;">
+                                        <t t-esc="folder.name"/>
+                                    </strong>
+                                    <div class="text-muted" style="font-size: 12px;">
+                                        <i class="fa fa-file-text-o"/>
+                                        <t t-esc="folder.document_count || 0"/> văn bản
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="mt-4"><i class="fa fa-file-text-o"/> Văn bản trong thư mục</h4>
+                <div class="o_documents_container">
+                    <t t-if="state.documents.length === 0">
+                        <div class="alert alert-info">Không có văn bản trong thư mục này</div>
+                    </t>
+                    <div class="row" t-else="">
+                        <div class="col-md-3 col-sm-4 col-xs-6" t-foreach="state.documents" t-as="doc" t-key="doc.id">
+                            <div class="oe_kanban_global_click"
+                                 style="cursor: pointer; padding: 10px; border: 1px solid #e0e0e0; border-radius: 8px; margin: 5px; background: white;">
+                                <div style="text-align: center;">
+                                    <i t-attf-class="fa {{ doc.file_type === 'pdf' ? 'fa-file-pdf-o text-danger' : (['jpg', 'png'].includes(doc.file_type) ? 'fa-file-image-o text-primary' : 'fa-file-text-o') }}"
+                                       style="font-size: 48px;"/>
+                                </div>
+                                <div class="mt-2">
+                                    <strong><t t-esc="doc.name"/></strong>
+                                    <div class="text-muted small">
+                                        <t t-esc="doc.code"/>
+                                    </div>
+                                    <div class="text-muted small">
+                                        <i class="fa fa-calendar"/> <t t-esc="doc.date"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
