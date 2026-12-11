@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_customer,qlkh.customer,qlkh.customer,base.group_user,crud,
+access_quotation,qlkh.quotation,qlkh.quotation,base.group_user,crud,
+access_contract,qlkh.contract,qlkh.contract,base.group_user,crud,
+access_customer_interaction,qlkh.customer_interaction,qlkh.customer_interaction,base.group_user,crud,
+access_appointment,qlkh.appointment,qlkh.appointment,base.group_user,crud,
+access_quotation_line,qlkh.quotation.line,qlkh.quotation.line,base.group_user,crud,
+access_contract_product,qlkh.contract_product,qlkh.contract_product,base.group_user,crud,
+access_appointment_user,qlkh.appointment,qlkh.appointment,base.group_user,crud,
