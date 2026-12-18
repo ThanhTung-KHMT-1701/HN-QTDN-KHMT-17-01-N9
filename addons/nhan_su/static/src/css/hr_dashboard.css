@@ -116,8 +116,13 @@
 /* CHART BOXES - Đã xóa cứng 280px, chuyển sang flex center */
 .dashboard-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
+}
+
+/* Số ô lẻ thì ô cuối trải hết chiều ngang thay vì bỏ trống nửa dòng */
+.dashboard-grid > .chart-box:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
 }
 
 .chart-box {

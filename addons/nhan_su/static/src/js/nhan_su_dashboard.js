@@ -134,7 +134,6 @@ export class NhanSuDashboard extends Component {
             this._renderCertificationChart(data.cert_dist || {});
             this._renderProjectChart(data.project_dist || {});
         }
-        this._renderAgeGauge(data.avg_age || 0);
         this._renderRecentEmployees(data.recent_employees || []);
     }
 
@@ -234,17 +233,6 @@ export class NhanSuDashboard extends Component {
                 }),
             });
         }
-    }
-
-    _renderAgeGauge(age) {
-        const container = this._$("#gauge_age");
-        if (!container) return;
-        container.innerHTML = `
-            <div style="text-align: center; width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%;">
-                <div style="font-size: 40px; font-weight: 700; color: #0f172a;">${age.toFixed(1)}</div>
-                <div style="color: #64748b; margin-top: 4px; font-size: 14px;">tuổi trung bình</div>
-            </div>
-        `;
     }
 
     _renderRecentEmployees(employees) {

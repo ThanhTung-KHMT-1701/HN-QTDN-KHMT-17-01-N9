@@ -45,11 +45,6 @@
                 </div>
 
                 <div class="chart-box">
-                    <h3>Tuổi trung bình</h3>
-                    <div id="gauge_age" class="gauge-container"></div>
-                </div>
-
-                <div class="chart-box">
                     <h3>Gán dự án</h3>
                     <canvas id="chart_projects"></canvas>
                 </div>
