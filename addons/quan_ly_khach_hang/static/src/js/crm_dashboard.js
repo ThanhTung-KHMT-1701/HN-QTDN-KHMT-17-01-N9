@@ -44,7 +44,8 @@ export class CrmDashboard extends Component {
     }
 
     formatCurrency(value) {
-        return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", minimumFractionDigits: 0 }).format(value);
+        const number = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(value || 0);
+        return `${number} VND`;
     }
 
     _getTooltipConfig() {
@@ -98,32 +99,18 @@ export class CrmDashboard extends Component {
             id: "centerText_" + Math.random().toString(36).substr(2, 6),
             afterDraw: function (chart) {
                 const ctx = chart.ctx;
-                const width = chart.width;
-                const height = chart.height;
-
+                const arc = chart.getDatasetMeta(0).data[0];
+                if (!arc) return;
+                const cx = arc.x, cy = arc.y;
                 ctx.save();
-                ctx.font = "700 20px Inter, ui-sans-serif, system-ui";
-                const bigTextMetrics = ctx.measureText(value);
-                const bigTextHeight = bigTextMetrics.actualBoundingBoxAscent + bigTextMetrics.actualBoundingBoxDescent;
-
-                ctx.font = "400 12px Inter, ui-sans-serif, system-ui";
-                const smallTextMetrics = ctx.measureText(label || "Tổng");
-                const smallTextHeight = smallTextMetrics.actualBoundingBoxAscent + smallTextMetrics.actualBoundingBoxDescent;
-
-                const totalTextHeight = bigTextHeight + smallTextHeight + 4;
-                const centerY = height / 2;
-                const startY = centerY - totalTextHeight / 2 + bigTextHeight / 2;
-
-                ctx.font = "700 20px Inter, ui-sans-serif, system-ui";
-                ctx.fillStyle = "#0f172a";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
-                ctx.fillText(value, width / 2, startY - 16);
-
+                ctx.font = "700 20px Inter, ui-sans-serif, system-ui";
+                ctx.fillStyle = "#0f172a";
+                ctx.fillText(value, cx, cy - 10);
                 ctx.font = "400 12px Inter, ui-sans-serif, system-ui";
                 ctx.fillStyle = "#64748b";
-                ctx.fillText(label || "Tổng", width / 2, startY + bigTextHeight / 2 + smallTextHeight / 2 + 4 - 16);
-
+                ctx.fillText(label || "Tổng", cx, cy + 12);
                 ctx.restore();
             },
         };

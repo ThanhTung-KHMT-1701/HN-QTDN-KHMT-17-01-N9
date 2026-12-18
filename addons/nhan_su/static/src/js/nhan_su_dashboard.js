@@ -102,16 +102,19 @@ export class NhanSuDashboard extends Component {
         return {
             id: "centerText_" + Math.random().toString(36).substr(2, 6),
             afterDraw: function (chart) {
-                const ctx = chart.ctx, width = chart.width, height = chart.height;
+                const ctx = chart.ctx;
+                const arc = chart.getDatasetMeta(0).data[0];
+                if (!arc) return;
+                const cx = arc.x, cy = arc.y;
                 ctx.save();
-                ctx.font = "700 20px Inter, ui-sans-serif";
-                ctx.fillStyle = "#0f172a";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
-                ctx.fillText(value, width / 2, height / 2 - 28);
+                ctx.font = "700 20px Inter, ui-sans-serif";
+                ctx.fillStyle = "#0f172a";
+                ctx.fillText(value, cx, cy - 10);
                 ctx.font = "400 12px Inter, ui-sans-serif";
                 ctx.fillStyle = "#64748b";
-                ctx.fillText(label || "Tổng", width / 2, height / 2 - 8);
+                ctx.fillText(label || "Tổng", cx, cy + 12);
                 ctx.restore();
             },
         };
@@ -163,12 +166,12 @@ export class NhanSuDashboard extends Component {
         if (!ctx) return;
         if (this.charts.posChart) this.charts.posChart.destroy();
         let labels = Object.keys(data).map((label) => {
-            if (label.includes("Quản lý Dự án")) return "Quản lý Dự án";
+            if (label.includes("Quản lý Dự án")) return "Quản lý dự án";
             if (label.includes("Kỹ sư Giải pháp IoT")) return "Kỹ sư IoT";
-            if (label.includes("Chuyên viên Vận hành")) return "Ch.viên Vận hành";
-            if (label.includes("Chuyên viên QA")) return "Ch.viên QA";
-            if (label.includes("Kỹ sư Hệ thống IoT")) return "Kỹ sư Hệ thống";
-            if (label.includes("Chuyên viên Kinh doanh")) return "Ch.viên K. doanh";
+            if (label.includes("Chuyên viên Vận hành")) return "Chuyên viên vận hành";
+            if (label.includes("Chuyên viên QA")) return "Chuyên viên QA";
+            if (label.includes("Kỹ sư Hệ thống IoT")) return "Kỹ sư hệ thống";
+            if (label.includes("Chuyên viên Kinh doanh")) return "Chuyên viên kinh doanh";
             return label.length > 20 ? label.substring(0, 18) + "..." : label;
         });
         const values = Object.values(data);
@@ -236,14 +239,10 @@ export class NhanSuDashboard extends Component {
     _renderAgeGauge(age) {
         const container = this._$("#gauge_age");
         if (!container) return;
-        const percentage = Math.min((age / 65) * 100, 100);
         container.innerHTML = `
             <div style="text-align: center; width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%;">
                 <div style="font-size: 40px; font-weight: 700; color: #0f172a;">${age.toFixed(1)}</div>
                 <div style="color: #64748b; margin-top: 4px; font-size: 14px;">tuổi trung bình</div>
-                <div style="margin-top: 20px; height: 6px; width: 80%; background: #e2e8f0; border-radius: 10px; overflow: hidden;">
-                    <div style="height: 100%; width: ${percentage}%; background: linear-gradient(90deg, #3b82f6, #14b8a6);"></div>
-                </div>
             </div>
         `;
     }

@@ -76,7 +76,7 @@
                 <field name="ten_van_ban" string="Tên văn bản"/>
                 <field name="so_van_ban_den" string="Số đến"/>
                 <field name="so_hieu_van_ban" string="Số hiệu"/>
-                <field name="loai_van_ban_id" string="Loại VB"/>
+                <field name="loai_van_ban_id" string="Loại văn bản"/>
                 <field name="customer_id" string="Khách hàng"/>
                 <field name="noi_gui_den" string="Nơi gửi"/>
                 <field name="ngay_den" string="Ngày đến" widget="date"/>

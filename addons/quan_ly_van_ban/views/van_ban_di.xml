@@ -80,7 +80,7 @@
                 <field name="ten_van_ban" string="Tên văn bản"/>
                 <field name="so_van_ban_di" string="Số đi"/>
                 <field name="so_hieu_van_ban" string="Số hiệu"/>
-                <field name="loai_van_ban_id" string="Loại VB"/>
+                <field name="loai_van_ban_id" string="Loại văn bản"/>
                 <field name="customer_id" string="Khách hàng"/>
                 <field name="noi_nhan" string="Nơi nhận"/>
                 <field name="ngay_di" string="Ngày đi" widget="date"/>

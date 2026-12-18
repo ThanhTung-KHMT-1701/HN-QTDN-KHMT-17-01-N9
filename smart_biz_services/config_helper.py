@@ -97,6 +97,10 @@ class ConfigHelper:
     def gemini_model(self):
         return os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
 
+    @property
+    def gemini_api_base_url(self):
+        return os.getenv("GEMINI_API_BASE_URL", "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
+
     # ============ TELEGRAM ============
     @property
     def telegram_bot_token(self):

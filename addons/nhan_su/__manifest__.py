@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 {
-    'name': "Quản Lý Nhân Sự",
+    'name': "Quản lý nhân sự",
     'summary': """
         Quản lý các thông tin liên quan đến nhân sự
     """,

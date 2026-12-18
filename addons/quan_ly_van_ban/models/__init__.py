@@ -7,3 +7,4 @@ from . import loai_van_ban
 from . import van_ban_version
 from . import van_ban_approval
 from . import van_ban_dashboard_helper
+from . import chatbot

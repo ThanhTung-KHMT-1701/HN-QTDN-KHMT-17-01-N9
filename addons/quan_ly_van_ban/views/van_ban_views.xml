@@ -237,7 +237,7 @@
                 <field name="loai_van_ban_id" string="Loại"/>
                 <field name="folder_id" string="Thư mục"/>
                 <field name="customer_id" string="Khách hàng"/>
-                <field name="nhan_vien_id" string="NV phụ trách"/>
+                <field name="nhan_vien_id" string="Nhân viên phụ trách"/>
                 <field name="file_type" string="Loại file" widget="badge"/>
                 <field name="ocr_status" string="OCR" widget="badge"/>
                 <field name="status" string="Trạng thái"/>

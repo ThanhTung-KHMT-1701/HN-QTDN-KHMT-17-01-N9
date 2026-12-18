@@ -1,0 +1,125 @@
+// Chatbot nhan su
+// ============================================================================
+
+.o_nhan_su_chatbot {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 420px;
+    max-height: 68vh;
+
+    .o_nhan_su_chatbot_messages {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 4px 2px;
+    }
+
+    .o_nhan_su_chatbot_message {
+        max-width: 85%;
+        padding: 8px 12px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+
+    .o_nhan_su_chatbot_message_user {
+        align-self: flex-end;
+        background-color: var(--o-chatbot-accent, #8b5cf6);
+        color: #fff;
+    }
+
+    .o_nhan_su_chatbot_message_bot {
+        align-self: flex-start;
+        background-color: #f1f0f6;
+        color: #3c3c3c;
+    }
+
+    .o_nhan_su_chatbot_typing {
+        font-style: italic;
+        opacity: 0.7;
+    }
+
+    .o_nhan_su_chatbot_error {
+        font-size: 0.85rem;
+    }
+
+    .o_nhan_su_chatbot_input {
+        flex-shrink: 0;
+    }
+
+    .o_nhan_su_chatbot_textarea {
+        resize: none;
+        font-size: 0.9rem;
+    }
+
+    .o_nhan_su_chatbot_send {
+        flex-shrink: 0;
+    }
+}
+
+// Bong bong chat neo goc duoi ben phai, khong nam tren thanh cong cu.
+.o_nhan_su_chatbot_fab {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 1000;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+
+    &:hover,
+    &:focus {
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .o_nhan_su_chatbot_fab {
+        right: 16px;
+        bottom: 16px;
+    }
+}
+
+// Animation khi mo cua so chat.
+.o_nhan_su_chatbot_modal {
+    animation: o_nhan_su_chatbot_pop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    transform-origin: bottom right;
+}
+
+@keyframes o_nhan_su_chatbot_pop {
+    from {
+        opacity: 0;
+        transform: scale(0.85) translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.o_nhan_su_chatbot_clear {
+    color: inherit;
+    opacity: 0.7;
+
+    &:hover,
+    &:focus {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_nhan_su_chatbot_modal {
+        animation: none;
+    }
+}

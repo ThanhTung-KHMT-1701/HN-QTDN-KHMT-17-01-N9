@@ -3,55 +3,59 @@
     <t t-name="quan_ly_khach_hang.crm_dashboard_template">
         <div class="crm-dashboard-container" t-ref="this.rootRef">
             <div class="dashboard-header">
-                <h1>Dashboard Quản lý Khách hàng</h1>
+                <h1>Dashboard Quản lý khách hàng</h1>
                 <div class="header-stats">
                     <div class="stat-card">
-                        <span class="stat-label">Tổng KH</span>
+                        <span class="stat-label">Tổng khách hàng</span>
                         <span class="stat-value" id="total_customers">-</span>
+                        <span class="stat-icon oi" data-icon="group"></span>
                     </div>
                     <div class="stat-card">
                         <span class="stat-label">Doanh thu dự kiến</span>
                         <span class="stat-value" id="total_revenue">-</span>
+                        <span class="stat-icon oi" data-icon="attach_money"></span>
                     </div>
                     <div class="stat-card">
                         <span class="stat-label">Hợp đồng ký</span>
                         <span class="stat-value" id="total_contracts">-</span>
+                        <span class="stat-icon oi" data-icon="contract"></span>
                     </div>
                     <div class="stat-card">
                         <span class="stat-label">Tỷ lệ chuyển đổi</span>
                         <span class="stat-value" id="conversion_rate">-</span>
+                        <span class="stat-icon oi" data-icon="show_chart"></span>
                     </div>
                 </div>
             </div>
 
             <div class="dashboard-grid">
                 <div class="chart-box">
-                    <h3>Khách hàng theo Trạng thái</h3>
+                    <h3>Khách hàng theo trạng thái</h3>
                     <canvas id="chart_customer_status"></canvas>
                 </div>
 
                 <div class="chart-box">
-                    <h3>Doanh thu theo Loại KH</h3>
+                    <h3>Doanh thu theo loại khách hàng</h3>
                     <canvas id="chart_revenue_by_type"></canvas>
                 </div>
 
                 <div class="chart-box">
-                    <h3>Báo giá theo Trạng thái</h3>
+                    <h3>Báo giá theo trạng thái</h3>
                     <canvas id="chart_quotation_status"></canvas>
                 </div>
 
                 <div class="chart-box">
-                    <h3>Hợp đồng theo Trạng thái</h3>
+                    <h3>Hợp đồng theo trạng thái</h3>
                     <canvas id="chart_contract_status"></canvas>
                 </div>
 
                 <div class="chart-box">
-                    <h3>Top 5 Khách hàng</h3>
+                    <h3>5 khách hàng hàng đầu</h3>
                     <canvas id="chart_top_customers"></canvas>
                 </div>
 
                 <div class="chart-box">
-                    <h3>Tỷ lệ Chuyển đổi Báo giá</h3>
+                    <h3>Tỷ lệ chuyển đổi báo giá</h3>
                     <div id="gauge_conversion" class="gauge-container"></div>
                 </div>
             </div>

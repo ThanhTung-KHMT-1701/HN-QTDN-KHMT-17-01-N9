@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="quan_ly_van_ban.ChatbotSystray">
+        <t t-custom-portal="'body'">
+            <button
+                type="button"
+                class="btn btn-primary o_van_ban_chatbot_fab shadow-lg"
+                title="Trợ lý hỏi thông tin văn bản"
+                aria-label="Trợ lý hỏi thông tin văn bản"
+                t-on-click="() => this.openChatbot()"
+                data-available-offline="">
+                <img src="/quan_ly_van_ban/static/src/chatbot/img/chatbot_logo.png" alt=""/>
+            </button>
+        </t>
+    </t>
+
+    <t t-name="quan_ly_van_ban.ChatbotDialog" t-inherit="web.Dialog" t-inherit-mode="primary">
+        <xpath expr="//t[@t-call-slot='default']" position="replace">
+            <div class="o_van_ban_chatbot">
+                <div class="o_van_ban_chatbot_messages">
+                    <t t-foreach="this.state.messages" t-as="message" t-key="message.id">
+                        <div class="o_van_ban_chatbot_row" t-att-class="message.role === 'user' ? 'o_van_ban_chatbot_row_user' : 'o_van_ban_chatbot_row_bot'">
+                            <span t-if="message.role !== 'user'" class="o_van_ban_chatbot_avatar">
+                                <img src="/quan_ly_van_ban/static/src/chatbot/img/chatbot_logo.png" alt=""/>
+                            </span>
+                            <div class="o_van_ban_chatbot_message" t-att-class="message.role === 'user' ? 'o_van_ban_chatbot_message_user' : 'o_van_ban_chatbot_message_bot'">
+                                <t t-out="message.content"/>
+                            </div>
+                        </div>
+                    </t>
+                    <div t-if="this.state.loading" class="o_van_ban_chatbot_row o_van_ban_chatbot_row_bot">
+                        <span class="o_van_ban_chatbot_avatar">
+                            <img src="/quan_ly_van_ban/static/src/chatbot/img/chatbot_logo.png" alt=""/>
+                        </span>
+                        <div class="o_van_ban_chatbot_message o_van_ban_chatbot_message_bot">
+                            <span class="o_van_ban_chatbot_typing"><span/><span/><span/></span>
+                        </div>
+                    </div>
+                </div>
+                <div t-if="this.state.error" class="o_van_ban_chatbot_error alert alert-danger py-1 px-2 mb-0">
+                    <t t-out="this.state.error"/>
+                </div>
+                <div class="o_van_ban_chatbot_input">
+                    <textarea
+                        class="o_van_ban_chatbot_textarea"
+                        rows="1"
+                        placeholder="Nhập câu hỏi về văn bản..."
+                        t-model.proxy="this.state.draft"
+                        t-on-input="(ev) => this.autoGrow(ev)"
+                        t-on-keydown="(ev) => this.onKeydown(ev)"/>
+                    <button
+                        type="button"
+                        class="o_van_ban_chatbot_send oi"
+                        data-icon="send"
+                        title="Gửi câu hỏi"
+                        aria-label="Gửi câu hỏi"
+                        t-att-disabled="this.state.loading or !this.state.draft.trim()"
+                        t-on-click="() => this.send()"
+                        data-available-offline=""/>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//header[hasclass('modal-header')]" position="inside">
+            <button
+                type="button"
+                class="btn btn-link o_van_ban_chatbot_clear me-4"
+                title="Xóa hội thoại"
+                aria-label="Xóa hội thoại"
+                t-on-click="() => this.clearHistory()"
+                data-available-offline="">
+                <i class="oi" data-icon="delete" role="img" aria-hidden="true"/>
+            </button>
+        </xpath>
+    </t>
+
+</templates>

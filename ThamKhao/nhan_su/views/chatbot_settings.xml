@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="res_config_settings_view_form" model="ir.ui.view">
+            <field name="name">res.config.settings.view.form.inherit.nhan_su</field>
+            <field name="model">res.config.settings</field>
+            <field name="priority" eval="60"/>
+            <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form" position="inside">
+                    <app data-string="QLNS" string="Quản lý Nhân sự" name="nhan_su" logo="/nhan_su/static/description/icon.png">
+                        <block title="Chatbot nhân sự" name="nhan_su_chatbot_setting_container">
+                            <setting id="nhan_su_chatbot_enabled_setting"
+                                help="Hiển thị icon chatbot trên thanh công cụ để người dùng hỏi thông tin trong CSDL nhân sự.">
+                                <field name="chatbot_enabled"/>
+                            </setting>
+                            <setting id="nhan_su_gemini_api_key_setting"
+                                help="API key lấy từ Google AI Studio (https://aistudio.google.com/app/apikey). Nếu để trống, hệ thống dùng biến môi trường GEMINI_API_KEY.">
+                                <field name="gemini_api_key" placeholder="AIza..."/>
+                            </setting>
+                            <setting id="nhan_su_gemini_model_setting"
+                                help="Tên model Gemini dùng để trả lời, ví dụ gemini-2.5-flash.">
+                                <field name="gemini_model" placeholder="gemini-2.5-flash"/>
+                            </setting>
+                        </block>
+                    </app>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

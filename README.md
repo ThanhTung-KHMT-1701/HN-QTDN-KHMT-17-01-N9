@@ -25,7 +25,7 @@
 
 ### 1.1. Tổng quan
 
-Platform ERP là hệ thống quản trị nguồn lực doanh nghiệp được xây dựng dựa trên nền tảng mã nguồn mở Odoo, phát triển trong khuôn khổ học phần Thực tập doanh nghiệp tại Khoa Công nghệ Thông tin - Trường Đại học Đại Nam.
+Hệ thống Platform ERP là hệ thống quản trị nguồn lực doanh nghiệp được xây dựng dựa trên nền tảng mã nguồn mở Odoo 20, phát triển trong khuôn khổ học phần Thực tập doanh nghiệp tại Khoa Công nghệ Thông tin - Trường Đại học Đại Nam.
 
 Hệ thống được thiết kế để giải quyết các bài toán quản trị nội bộ và tương tác khách hàng cho các doanh nghiệp vừa và nhỏ, đặc biệt trong lĩnh vực công nghệ và IoT. Platform ERP không chỉ là một hệ thống quản lý truyền thống mà còn tích hợp các công nghệ trí tuệ nhân tạo (AI) hiện đại để tự động hóa các quy trình xử lý văn bản, tài liệu và nâng cao hiệu quả vận hành.
 
@@ -72,8 +72,7 @@ Hệ thống Platform ERP được xây dựng theo kiến trúc 3 lớp (3-tier
 
 3. **Data Access Layer (Tầng truy xuất dữ liệu)**
    - PostgreSQL Database Server
-   - File storage cho tài liệu đính kèm
-   - Redis cache cho hiệu suất cao
+   - Filestore của Odoo cho tài liệu đính kèm
 
 <div align="center">
     <img src="docs/business-flow/Sơ đồ kiến trúc hệ thống.png" alt="Sơ đồ kiến trúc hệ thống" style="max-width: 90%; height: auto; border-radius: 8px;" />
@@ -161,18 +160,19 @@ Ba module hoạt động độc lập về mặt chức năng nhưng được t�
 
 #### 4.1.1. Tải project.
 ```
-git clone https://github.com/FIT-DNU/Business-Internship.git
+git clone https://github.com/ThanhTung-KHMT-1701/HN-QTDN-KHMT-17-01-N9.git
+cd HN-QTDN-KHMT-17-01-N9
 ```
 #### 4.1.2. Cài đặt các thư viện cần thiết
 Người sử dụng thực thi các lệnh sau đề cài đặt các thư viện cần thiết
 
 ```
-sudo apt-get install libxml2-dev libxslt-dev libldap2-dev libsasl2-dev libssl-dev python3.10-distutils python3.10-dev build-essential libssl-dev libffi-dev zlib1g-dev python3.10-venv libpq-dev
+sudo apt-get install libxml2-dev libxslt1-dev libldap2-dev libsasl2-dev libssl-dev build-essential libffi-dev zlib1g-dev libpq-dev tesseract-ocr tesseract-ocr-vie poppler-utils
 ```
 #### 4.1.3. Khởi tạo môi trường ảo.
 - Khởi tạo môi trường ảo
 ```
-python3.10 -m venv ./venv
+python3.12 -m venv ./venv
 ```
 - Thay đổi trình thông dịch sang môi trường ảo
 ```
@@ -184,102 +184,124 @@ pip3 install -r requirements.txt
 ```
 ### 4.2. Setup database
 
-Khởi tạo database trên docker bằng việc thực thi file dockercompose.yml.
+Dự án dùng PostgreSQL. Có thể dùng Docker bằng file `docker-compose.yml`, hoặc cài PostgreSQL trực tiếp trên máy.
+
 ```
 sudo docker-compose up -d
 ```
 ### 4.3. Setup tham số chạy cho hệ thống
-Tạo tệp **odoo.conf** có nội dung như sau:
+Tạo tệp **odoo-wsl.conf** có nội dung như sau (file được tạo tự động khi chạy `./start.sh`):
 ```
 [options]
 addons_path = addons
-db_host = localhost
-db_password = odoo
-db_user = odoo
-db_port = 5431
-xmlrpc_port = 8069
+db_user = <tên_người_dùng_hệ_thống>
+db_name = ttdn_odoo20
+list_db = False
+http_interface = 127.0.0.1
+http_port = 8069
 ```
-Có thể kế thừa từ file **odoo.conf.template**
+Có thể đổi database và cổng thông qua biến môi trường `ODOO_DATABASE` và `ODOO_HTTP_PORT` trước lần chạy đầu.
 ### 4.4. Chạy hệ thống và cài đặt các ứng dụng cần thiết
-Lệnh chạy
+Khuyến nghị dùng script đi kèm, script tự cài module nếu database chưa có:
+
 ```
-python3 odoo-bin.py -c odoo.conf -u all
+./start.sh
 ```
-Người sử dụng truy cập theo đường dẫn _http://localhost:8069/_ để đăng nhập vào hệ thống.
+
+Hoặc chạy thủ công bằng Python từ môi trường ảo:
+
+```
+venv/bin/python odoo-bin.py -c odoo-wsl.conf -d ttdn_odoo20 -i nhan_su,quan_ly_van_ban,quan_ly_khach_hang --without-demo --stop-after-init
+venv/bin/python odoo-bin.py -c odoo-wsl.conf
+```
+Người sử dụng truy cập theo đường dẫn _http://127.0.0.1:8069/_ để đăng nhập vào hệ thống. Dùng `./status.sh`, `./stop.sh` và `./restart.sh` để quản lý server.
 
 ---
 
 ## 📂 5. Cấu trúc source code
 
 ```
-Business-Internship/
+HN-QTDN-KHMT-17-01-N9/
 ├── addons/                              # Thư mục chứa các module Odoo
 │   ├── nhan_su/                         # Module Quản lý nhân sự
+│   │   ├── controllers/                 # Controller dashboard
 │   │   ├── models/
-│   │   │   ├── __init__.py
-│   │   │   ├── phong_ban.py             # Model Phòng ban
+│   │   │   ├── don_vi.py                # Model Đơn vị
 │   │   │   ├── chuc_vu.py               # Model Chức vụ
-│   │   │   ├── nhan_vien.py             # Model Nhân viên
-│   │   │   └── du_an_iot.py             # Model Dự án IoT
-│   │   ├── views/
-│   │   │   ├── phong_ban_view.xml
-│   │   │   ├── chuc_vu_view.xml
-│   │   │   ├── nhan_vien_view.xml
-│   │   │   └── du_an_iot_view.xml
-│   │   ├── security/
-│   │   │   └── ir.model.access.csv      # Phân quyền
-│   │   ├── data/
-│   │   │   └── demo_data.xml            # Dữ liệu mẫu
+│   │   │   ├── nhan_vien.py             # Model Nhân viên (hr.employee)
+│   │   │   ├── chung_chi_bang_cap.py    # Model Chứng chỉ bằng cấp
+│   │   │   ├── danh_sach_chung_chi_bang_cap.py
+│   │   │   ├── lich_su_cong_tac.py      # Model Lịch sử công tác
+│   │   │   ├── ho_so_dien_tu.py         # Model Hồ sơ điện tử
+│   │   │   ├── iot_project_assignment.py # Model Dự án IoT
+│   │   │   └── nhan_su_dashboard_helper.py
+│   │   ├── views/                       # Form, list, dashboard, menu
+│   │   ├── security/ir.access.csv       # Phân quyền
+│   │   ├── static/src/                  # CSS, JS, template QWeb
 │   │   ├── __manifest__.py              # Khai báo module
 │   │   └── __init__.py
 │   ├── quan_ly_khach_hang/              # Module Quản lý khách hàng
+│   │   ├── controllers/                 # Controller dashboard
 │   │   ├── models/
-│   │   │   ├── __init__.py
-│   │   │   ├── khach_hang.py            # Model Khách hàng
+│   │   │   ├── customer.py              # Model Khách hàng
 │   │   │   ├── quotation.py             # Model Báo giá
+│   │   │   ├── quotation_line.py        # Model Chi tiết báo giá
 │   │   │   ├── contract.py              # Model Hợp đồng
-│   │   │   └── lich_hen.py              # Model Lịch hẹn
+│   │   │   ├── contract_product.py      # Model Sản phẩm/dịch vụ IoT
+│   │   │   ├── customer_interaction.py  # Model Tương tác khách hàng
+│   │   │   ├── appointment.py           # Model Lịch hẹn
+│   │   │   └── dashboard_helper.py
 │   │   ├── views/
-│   │   │   ├── khach_hang_view.xml
-│   │   │   ├── quotation_view.xml
-│   │   │   ├── contract_view.xml
-│   │   │   └── lich_hen_view.xml
-│   │   ├── security/
-│   │   ├── data/
+│   │   ├── security/ir.access.csv
+│   │   ├── static/src/
 │   │   ├── __manifest__.py
 │   │   └── __init__.py
 │   └── quan_ly_van_ban/                 # Module Quản lý văn bản
+│       ├── controllers/                 # Controller dashboard, preview
 │       ├── models/
-│       │   ├── __init__.py
-│       │   ├── document.py              # Model Tài liệu
+│       │   ├── van_ban.py               # Model Văn bản (van_ban.document)
 │       │   ├── van_ban_den.py           # Model Văn bản đến
 │       │   ├── van_ban_di.py            # Model Văn bản đi
+│       │   ├── van_ban_folder.py        # Model Thư mục
+│       │   ├── van_ban_routing.py       # Model Luồng xử lý
+│       │   ├── van_ban_approval.py      # Model Phê duyệt
+│       │   ├── van_ban_version.py       # Model Phiên bản
 │       │   ├── loai_van_ban.py          # Model Loại văn bản
-│       │   ├── version.py               # Model Phiên bản
-│       │   ├── approval.py              # Model Phê duyệt
-│       │   └── routing.py               # Model Routing
+│       │   └── van_ban_dashboard_helper.py
 │       ├── views/
-│       ├── security/
-│       ├── data/
+│       ├── security/ir.access.csv
+│       ├── data/sequence.xml            # Sequence mã văn bản
+│       ├── static/src/
 │       ├── __manifest__.py
 │       └── __init__.py
+├── smart_biz_services/                  # Dịch vụ AI, thông báo và tích hợp API
+│   ├── ai_helper.py
+│   ├── agent_helper.py
+│   ├── google_helper.py
+│   ├── notif_helper.py
+│   ├── notification_service.py
+│   ├── notification_templates.py
+│   ├── config_helper.py
+│   └── config.json
+├── scripts/odoo_process.py              # Quản lý tiến trình Odoo
 ├── docs/                                # Tài liệu dự án
 │   ├── logo/                            # Logo các đơn vị
-│   ├── business-flow/                   # Sơ đồ luồng nghiệp vụ
+│   ├── business-flow/                   # Sơ đồ và báo cáo nghiệp vụ
 │   │   ├── Sơ đồ kiến trúc hệ thống.png
 │   │   ├── Sơ đồ tích hợp AI và API.png
-│   │   ├── AI_api_use_cases.md
+│   │   ├── Sơ đồ kết nối 3 module.png
+│   │   ├── ai_api_use_cases.md
 │   │   └── PHAN_TICH_NGHIEP_VU_3_MODULE.md
-│   └── image/                           # Hình ảnh giao diện và kết quả
-│       ├── Dashboard_QLNS.png
-│       ├── Dashboard_QLKH.png
-│       ├── Dashboard_QLVB.png
-│       ├── Nhan_su_list.png
-│       ├── Khach_hang_form.png
-│       └── ...
+│   ├── image/                           # Ảnh dashboard và kết quả thông báo
+│   │   ├── Dashboard_QLNS.jpg
+│   │   ├── Dashboard_QLKH.jpg
+│   │   ├── Dashboard_QLVB.jpg
+│   │   └── ...
+│   └── projects/                        # Danh sách đề tài các khóa 15, 16, 17
+├── odoo/                                # Mã nguồn lõi Odoo
 ├── odoo-bin.py                          # File khởi chạy Odoo
-├── odoo.conf                            # File cấu hình Odoo
-├── odoo.conf.template                   # File cấu hình mẫu
+├── odoo-wsl.conf                        # File cấu hình Odoo trên WSL
+├── start.sh / stop.sh / restart.sh / status.sh
 ├── docker-compose.yml                   # Cấu hình Docker cho PostgreSQL
 ├── requirements.txt                     # Các thư viện Python cần thiết
 └── insert_data.sql                      # Dữ liệu mẫu cho database
@@ -323,17 +345,17 @@ Thông qua module này, doanh nghiệp có thể:
 
 # 6.1.3. Cấu trúc cơ sở dữ liệu
 
-Module Quản lý nhân sự bao gồm các bảng dữ liệu chính như sau.
+Module Quản lý nhân sự kế thừa bảng `hr_employee` của Odoo và bổ sung các bảng sau.
 
 ### Bảng `don_vi`
 
 Lưu thông tin các đơn vị hoặc phòng ban trong doanh nghiệp.
 
-| Trường | Kiểu    | Mô tả      |
-| ------ | ------- | ---------- |
-| id     | Integer | Khóa chính |
-| ten    | Char    | Tên đơn vị |
-| mo_ta  | Text    | Mô tả      |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| ma_don_vi | Char | Mã đơn vị |
+| ten_don_vi | Char | Tên đơn vị |
 
 ---
 
@@ -341,29 +363,34 @@ Lưu thông tin các đơn vị hoặc phòng ban trong doanh nghiệp.
 
 Lưu danh mục chức vụ.
 
-| Trường | Kiểu    | Mô tả       |
-| ------ | ------- | ----------- |
-| id     | Integer | Khóa chính  |
-| ten    | Char    | Tên chức vụ |
-| mo_ta  | Text    | Mô tả       |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| ma_chuc_vu | Char | Mã chức vụ |
+| ten_chuc_vu | Char | Tên chức vụ |
 
 ---
 
 ### Bảng `hr_employee`
 
-Lưu thông tin nhân viên.
+Kế thừa bảng nhân viên chuẩn của Odoo và bổ sung thông tin nhân sự.
 
-| Trường        | Kiểu     | Mô tả           |
-| ------------- | -------- | --------------- |
-| id            | Integer  | Khóa chính      |
-| ho_ten        | Char     | Họ tên          |
-| email         | Char     | Email           |
-| so_dien_thoai | Char     | Số điện thoại   |
-| ngay_sinh     | Date     | Ngày sinh       |
-| ngay_vao_lam  | Date     | Ngày vào làm    |
-| don_vi_id     | Many2one | Đơn vị công tác |
-| chuc_vu_id    | Many2one | Chức vụ         |
-| folder_id     | Many2one | Thư mục hồ sơ   |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| name | Char | Họ tên (từ Odoo) |
+| work_email | Char | Email công việc (từ Odoo) |
+| birthday | Date | Ngày sinh (từ Odoo) |
+| active | Boolean | Trạng thái hoạt động (từ Odoo) |
+| ma_dinh_danh | Char | Mã định danh |
+| ho_ten_dem | Char | Họ tên đệm |
+| ten | Char | Tên |
+| ho_va_ten | Char | Họ và tên, tự tính |
+| que_quan | Char | Quê quán |
+| tuoi | Integer | Tuổi, tự tính từ ngày sinh |
+| don_vi_id | Many2one | Đơn vị công tác |
+| chuc_vu_id | Many2one | Chức vụ |
+| folder_id | Many2one | Thư mục hồ sơ nhân viên |
 
 ---
 
@@ -371,58 +398,53 @@ Lưu thông tin nhân viên.
 
 Lưu lịch sử công tác của nhân viên.
 
-| Trường          | Kiểu     | Mô tả              |
-| --------------- | -------- | ------------------ |
-| id              | Integer  | Khóa chính         |
-| nhan_vien_id    | Many2one | Nhân viên          |
-| vi_tri_cong_tac | Char     | Vị trí công tác    |
-| don_vi          | Char     | Đơn vị             |
-| tu_ngay         | Date     | Thời gian bắt đầu  |
-| den_ngay        | Date     | Thời gian kết thúc |
-| mo_ta           | Text     | Ghi chú            |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| nhan_vien_id | Many2one | Nhân viên |
+| chuc_vu_id | Many2one | Chức vụ |
+| don_vi_id | Many2one | Đơn vị |
+| loai_chuc_vu | Selection | Chính hoặc Kiêm nhiệm |
 
 ---
 
 ### Bảng `chung_chi_bang_cap`
 
-Lưu danh mục chứng chỉ.
+Lưu danh mục chứng chỉ, bằng cấp.
 
-| Trường     | Kiểu    | Mô tả          |
-| ---------- | ------- | -------------- |
-| id         | Integer | Khóa chính     |
-| ten        | Char    | Tên chứng chỉ  |
-| loai       | Char    | Loại chứng chỉ |
-| don_vi_cap | Char    | Đơn vị cấp     |
-| mo_ta      | Text    | Mô tả          |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| ma_chung_chi_bang_cap | Char | Mã chứng chỉ, bằng cấp |
+| ten_chung_chi_bang_cap | Char | Tên chứng chỉ, bằng cấp |
 
 ---
 
 ### Bảng `danh_sach_chung_chi_bang_cap`
 
-Lưu chứng chỉ của từng nhân viên.
+Lưu chứng chỉ, bằng cấp của từng nhân viên.
 
-| Trường                | Kiểu     | Mô tả      |
-| --------------------- | -------- | ---------- |
-| id                    | Integer  | Khóa chính |
-| nhan_vien_id          | Many2one | Nhân viên  |
-| chung_chi_bang_cap_id | Many2one | Chứng chỉ  |
-| ngay_cap              | Date     | Ngày cấp   |
-| noi_cap               | Char     | Nơi cấp    |
-| ghi_chu               | Text     | Ghi chú    |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| nhan_vien_id | Many2one | Nhân viên |
+| chung_chi_bang_cap_id | Many2one | Chứng chỉ, bằng cấp |
+| ghi_chu | Char | Ghi chú |
+| ma_dinh_danh | Char | Mã định danh, lấy từ nhân viên |
 
 ---
 
 ### Bảng `van_ban_folder`
 
-Quản lý thư mục lưu trữ hồ sơ điện tử.
+Quản lý thư mục lưu trữ hồ sơ điện tử. Bảng này thuộc module Quản lý văn bản, được nhân sự dùng để gán thư mục cho nhân viên.
 
-| Trường    | Kiểu     |
-| --------- | -------- |
-| id        | Integer  |
-| parent_id | Many2one |
-| ten       | Char     |
-| mo_ta     | Text     |
-| thu_tu    | Integer  |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| name | Char | Tên thư mục |
+| parent_id | Many2one | Thư mục cha |
+| folder_type | Selection | Loại thư mục |
+| complete_name | Char | Đường dẫn đầy đủ |
 
 ---
 
@@ -585,15 +607,45 @@ Thông qua module này, doanh nghiệp có thể:
 
 Lưu thông tin khách hàng.
 
-| Trường                 | Kiểu     | Mô tả               |
-| ---------------------- | -------- | ------------------- |
-| id                     | Integer  | Khóa chính          |
-| ten_khach_hang         | Char     | Tên khách hàng      |
-| ma_khach_hang          | Char     | Mã khách hàng       |
-| email                  | Char     | Email               |
-| dien_thoai             | Char     | Số điện thoại       |
-| dia_chi                | Text     | Địa chỉ             |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| name | Char | Tên khách hàng |
+| code | Char | Mã khách hàng |
+| customer_type | Selection | Cá nhân hoặc doanh nghiệp |
+| status | Selection | Trạng thái khách hàng |
+| area | Char | Khu vực |
+| industry | Char | Ngành nghề |
+| expected_revenue | Float | Doanh thu kỳ vọng |
+| priority | Selection | Độ ưu tiên |
 | nhan_vien_phu_trach_id | Many2one | Nhân viên phụ trách |
+| email | Char | Email |
+| phone | Char | Số điện thoại |
+| address | Char | Địa chỉ |
+| note | Text | Ghi chú |
+| customer_score | Float | Điểm khách hàng, tự tính |
+
+---
+
+### Bảng `qlkh_contract_product`
+
+Lưu danh mục sản phẩm, dịch vụ IoT dùng trong báo giá và hợp đồng.
+
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| name | Char | Tên sản phẩm |
+| code | Char | Mã sản phẩm |
+| category | Char | Danh mục |
+| device_type | Selection | Thiết bị, dịch vụ hoặc gói |
+| technical_specs | Text | Thông số kỹ thuật |
+| connectivity | Char | Kết nối |
+| warranty | Char | Bảo hành |
+| service_plan | Char | Gói dịch vụ |
+| list_price | Float | Giá niêm yết |
+| cost_price | Float | Giá vốn |
+| support_info | Text | Thông tin hỗ trợ |
+| active | Boolean | Hiển thị |
 
 ---
 
@@ -601,13 +653,19 @@ Lưu thông tin khách hàng.
 
 Lưu thông tin báo giá.
 
-| Trường       | Kiểu     | Mô tả        |
-| ------------ | -------- | ------------ |
-| id           | Integer  | Khóa chính   |
-| customer_id  | Many2one | Khách hàng   |
-| ngay_bao_gia | Date     | Ngày báo giá |
-| tinh_trang   | Char     | Tình trạng   |
-| ghi_chu      | Text     | Ghi chú      |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| name | Char | Số báo giá |
+| customer_id | Many2one | Khách hàng |
+| source | Selection | Hệ thống hoặc khách hàng |
+| date | Date | Ngày báo giá |
+| status | Selection | Trạng thái báo giá |
+| file | Binary | File báo giá |
+| file_name | Char | Tên file báo giá |
+| note | Text | Ghi chú |
+| meet_url | Char | Link Google Meet |
+| quotation_value | Float | Giá trị báo giá, tự tính từ dòng báo giá |
 
 ---
 
@@ -615,15 +673,19 @@ Lưu thông tin báo giá.
 
 Lưu chi tiết các sản phẩm hoặc dịch vụ trong báo giá.
 
-| Trường           | Kiểu     | Mô tả                     |
-| ---------------- | -------- | ------------------------- |
-| id               | Integer  | Khóa chính                |
-| quotation_id     | Many2one | Báo giá                   |
-| san_pham_dich_vu | Char     | Tên sản phẩm hoặc dịch vụ |
-| mo_ta            | Text     | Mô tả                     |
-| so_luong         | Integer  | Số lượng                  |
-| don_gia          | Float    | Đơn giá                   |
-| thanh_tien       | Float    | Thành tiền                |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| quotation_id | Many2one | Báo giá |
+| product_id | Many2one | Sản phẩm, dịch vụ |
+| product_name | Char | Tên sản phẩm, dịch vụ |
+| description | Char | Mô tả |
+| quantity | Float | Số lượng |
+| unit_price | Float | Đơn giá |
+| vat_rate | Float | Thuế suất VAT |
+| price_subtotal | Float | Thành tiền trước VAT |
+| price_tax | Float | Tiền VAT |
+| price_total | Float | Thành tiền |
 
 ---
 
@@ -631,18 +693,22 @@ Lưu chi tiết các sản phẩm hoặc dịch vụ trong báo giá.
 
 Lưu thông tin hợp đồng.
 
-| Trường        | Kiểu     | Mô tả            |
-| ------------- | -------- | ---------------- |
-| id            | Integer  | Khóa chính       |
-| customer_id   | Many2one | Khách hàng       |
-| quotation_id  | Many2one | Báo giá          |
-| so_hop_dong   | Char     | Số hợp đồng      |
-| ngay_ky       | Date     | Ngày ký          |
-| ngay_hieu_luc | Date     | Ngày hiệu lực    |
-| ngay_het_han  | Date     | Ngày hết hạn     |
-| tinh_trang    | Char     | Tình trạng       |
-| gia_tri       | Float    | Giá trị hợp đồng |
-| ghi_chu       | Text     | Ghi chú          |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| name | Char | Số hợp đồng |
+| customer_id | Many2one | Khách hàng |
+| quotation_id | Many2one | Báo giá nguồn |
+| date_start | Date | Ngày bắt đầu |
+| date_end | Date | Ngày kết thúc |
+| contract_value | Float | Giá trị hợp đồng |
+| status | Selection | Trạng thái hợp đồng |
+| iot_device | Many2one | Thiết bị IoT bảo trì |
+| file | Binary | File hợp đồng |
+| file_name | Char | Tên file hợp đồng |
+| note | Text | Ghi chú |
+| ai_summary | Text | Tóm tắt AI |
+| meeting_created | Boolean | Đã tạo meeting gia hạn |
 
 ---
 
@@ -650,15 +716,20 @@ Lưu thông tin hợp đồng.
 
 Lưu lịch sử tương tác với khách hàng.
 
-| Trường          | Kiểu     |
-| --------------- | -------- |
-| id              | Integer  |
-| customer_id     | Many2one |
-| ngay_tuong_tac  | Date     |
-| loai_tuong_tac  | Char     |
-| noi_dung        | Text     |
-| nguoi_tuong_tac | Char     |
-| ghi_chu         | Text     |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| customer_id | Many2one | Khách hàng |
+| date | Datetime | Thời gian tương tác |
+| type | Selection | Loại tương tác |
+| status | Selection | Trạng thái |
+| content | Text | Nội dung |
+| nhan_vien_id | Many2one | Nhân viên thực hiện |
+| note | Text | Ghi chú |
+| sentiment_score | Float | Điểm cảm xúc |
+| sentiment_confidence | Float | Độ tin cậy cảm xúc |
+| sentiment_label | Selection | Nhãn cảm xúc |
+| sentiment_summary | Text | Tóm tắt cảm xúc |
 
 ---
 
@@ -666,15 +737,17 @@ Lưu lịch sử tương tác với khách hàng.
 
 Lưu lịch hẹn với khách hàng.
 
-| Trường          | Kiểu     |
-| --------------- | -------- |
-| id              | Integer  |
-| customer_id     | Many2one |
-| ngay_hen        | Date     |
-| vai_dung        | Char     |
-| nguoi_phu_trach | Char     |
-| tinh_trang      | Char     |
-| ghi_chu         | Text     |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| name | Char | Tiêu đề |
+| customer_id | Many2one | Khách hàng |
+| nhan_vien_id | Many2one | Nhân viên phụ trách |
+| appointment_date | Datetime | Ngày hẹn |
+| status | Selection | Trạng thái lịch hẹn |
+| follow_up_id | Many2one | Cuộc hẹn follow-up |
+| related_quotation_id | Many2one | Báo giá tạo tự động |
+| note | Text | Ghi chú |
 
 ---
 
@@ -839,19 +912,34 @@ Module Quản lý văn bản được xây dựng xoay quanh bảng trung tâm `
 
 Lưu thông tin chung của tài liệu.
 
-| Trường               | Kiểu     | Mô tả                |
-| -------------------- | -------- | -------------------- |
-| id                   | Integer  | Khóa chính           |
-| ten_document         | Char     | Tên văn bản          |
-| so_ky_hieu           | Char     | Số ký hiệu           |
-| ngay_ban_hanh        | Date     | Ngày ban hành        |
-| noi_dung             | Text     | Nội dung             |
-| mo_ta                | Text     | Mô tả                |
-| customer_id          | Many2one | Khách hàng liên quan |
-| nhan_vien_id         | Many2one | Nhân viên phụ trách  |
-| folder_id            | Many2one | Thư mục lưu trữ      |
-| related_contract_id  | Many2one | Hợp đồng liên quan   |
-| related_quotation_id | Many2one | Báo giá liên quan    |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| name | Char | Tiêu đề văn bản |
+| code | Char | Mã văn bản |
+| doc_type | Selection | Loại văn bản tạm |
+| loai_van_ban_id | Many2one | Loại văn bản chính thức |
+| customer_id | Many2one | Khách hàng liên quan |
+| nhan_vien_id | Many2one | Nhân viên chịu trách nhiệm |
+| folder_id | Many2one | Thư mục lưu trữ |
+| related_contract_id | Many2one | Hợp đồng liên quan |
+| related_quotation_id | Many2one | Báo giá liên quan |
+| file | Binary | File đính kèm |
+| file_name | Char | Tên file |
+| file_type | Char | Loại file |
+| ocr_text | Text | Nội dung OCR |
+| ocr_status | Selection | Trạng thái OCR |
+| total_pages | Integer | Tổng số trang PDF |
+| status | Selection | Trạng thái văn bản |
+| date | Date | Ngày tạo |
+| date_upload | Datetime | Ngày upload |
+| note | Text | Ghi chú |
+| current_version | Char | Phiên bản hiện tại |
+| is_locked | Boolean | Khóa chỉnh sửa |
+| approved_date | Datetime | Ngày duyệt |
+| approved_by | Many2one | Người duyệt |
+| ai_summary | Text | Tóm tắt AI |
+| source_module | Selection | Module nguồn: CRM, HRM hoặc thủ công |
 
 ---
 
@@ -859,16 +947,26 @@ Lưu thông tin chung của tài liệu.
 
 Lưu thông tin văn bản đến.
 
-| Trường      | Kiểu     | Mô tả         |
-| ----------- | -------- | ------------- |
-| id          | Integer  | Khóa chính    |
-| document_id | Many2one | Văn bản       |
-| so_den      | Char     | Số đến        |
-| ngay_den    | Date     | Ngày đến      |
-| nguoi_gui   | Char     | Người gửi     |
-| trich_yeu   | Text     | Trích yếu     |
-| file_path   | Char     | Đường dẫn tệp |
-| ghi_chu     | Text     | Ghi chú       |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| document_id | Many2one | Văn bản gốc |
+| so_van_ban_den | Char | Số văn bản đến |
+| ten_van_ban | Char | Tên văn bản |
+| so_hieu_van_ban | Char | Số hiệu văn bản |
+| noi_gui_den | Char | Nơi gửi đến |
+| ngay_den | Date | Ngày đến |
+| ngay_ban_hanh | Date | Ngày ban hành |
+| loai_van_ban_id | Many2one | Loại văn bản |
+| customer_id | Many2one | Khách hàng gửi |
+| nhan_vien_nhan_id | Many2one | Nhân viên tiếp nhận |
+| nhan_vien_chuyen_id | Many2one | Nhân viên chuyển xử lý |
+| nguoi_ky | Char | Người ký |
+| so_ban | Integer | Số bản |
+| trich_yeu | Text | Trích yếu nội dung |
+| ghi_chu | Text | Ghi chú |
+| file_dinh_kem | Binary | File đính kèm |
+| trang_thai | Selection | Trạng thái xử lý |
 
 ---
 
@@ -876,16 +974,26 @@ Lưu thông tin văn bản đến.
 
 Lưu thông tin văn bản đi.
 
-| Trường      | Kiểu     | Mô tả         |
-| ----------- | -------- | ------------- |
-| id          | Integer  | Khóa chính    |
-| document_id | Many2one | Văn bản       |
-| so_di       | Char     | Số đi         |
-| ngay_di     | Date     | Ngày gửi      |
-| noi_nhan    | Char     | Nơi nhận      |
-| trich_yeu   | Text     | Trích yếu     |
-| file_path   | Char     | Đường dẫn tệp |
-| ghi_chu     | Text     | Ghi chú       |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| document_id | Many2one | Văn bản gốc |
+| so_van_ban_di | Char | Số văn bản đi |
+| ten_van_ban | Char | Tên văn bản |
+| so_hieu_van_ban | Char | Số hiệu văn bản |
+| noi_nhan | Char | Nơi nhận |
+| ngay_di | Date | Ngày đi |
+| ngay_ban_hanh | Date | Ngày ban hành |
+| loai_van_ban_id | Many2one | Loại văn bản |
+| customer_id | Many2one | Khách hàng nhận |
+| nhan_vien_tao_id | Many2one | Nhân viên tạo |
+| nhan_vien_ky_id | Many2one | Người ký |
+| nguoi_ky | Char | Người ký, lưu theo tên |
+| so_ban | Integer | Số bản |
+| trich_yeu | Text | Trích yếu nội dung |
+| ghi_chu | Text | Ghi chú |
+| file_dinh_kem | Binary | File đính kèm |
+| trang_thai | Selection | Trạng thái xử lý |
 
 ---
 
@@ -893,16 +1001,16 @@ Lưu thông tin văn bản đi.
 
 Lưu lịch sử phiên bản.
 
-| Trường            | Kiểu     |
-| ----------------- | -------- |
-| id                | Integer  |
-| document_id       | Many2one |
-| version           | Integer  |
-| ngay_tao          | Date     |
-| noi_dung_thay_doi | Text     |
-| file_path         | Char     |
-| nguoi_tao         | Char     |
-| ghi_chu           | Text     |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| document_id | Many2one | Văn bản |
+| version_no | Char | Số phiên bản |
+| file | Binary | File của phiên bản |
+| file_name | Char | Tên file |
+| created_by | Many2one | Người tạo |
+| created_date | Datetime | Ngày tạo |
+| note | Text | Ghi chú |
 
 ---
 
@@ -910,15 +1018,44 @@ Lưu lịch sử phiên bản.
 
 Lưu thông tin phê duyệt.
 
-| Trường      | Kiểu     |
-| ----------- | -------- |
-| id          | Integer  |
-| document_id | Many2one |
-| nguoi_duyet | Char     |
-| vai_tro     | Char     |
-| ngay_duyet  | Date     |
-| quyet_dinh  | Char     |
-| ghi_chu     | Text     |
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| document_id | Many2one | Văn bản |
+| approver_id | Many2one | Người duyệt, nhân viên |
+| approver_user_id | Many2one | Người duyệt, user |
+| approve_date | Datetime | Ngày duyệt |
+| level | Integer | Cấp phê duyệt |
+| status | Selection | Đã duyệt hoặc từ chối |
+| comment | Text | Ghi chú |
+
+---
+
+### Bảng `van_ban_routing`
+
+Lưu luồng xử lý văn bản.
+
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| document_id | Many2one | Văn bản |
+| name | Char | Tiêu đề |
+| assigned_to | Many2one | Người xử lý |
+| stage | Selection | Trạng thái luồng xử lý |
+| date_deadline | Date | Hạn xử lý |
+| note | Text | Ghi chú |
+
+---
+
+### Bảng `loai_van_ban`
+
+Lưu danh mục loại văn bản.
+
+| Trường | Kiểu | Mô tả |
+| ------ | ---- | ----- |
+| id | Integer | Khóa chính |
+| ma_loai_van_ban | Char | Mã loại văn bản |
+| ten_loai_van_ban | Char | Tên loại văn bản |
 
 ---
 
@@ -1249,20 +1386,24 @@ Hệ thống sử dụng mô hình RBAC (Role-Based Access Control) với các n
 - **Field-level Security**: Các trường nhạy cảm (lương, thông tin cá nhân) chỉ hiển thị với HR và Admin
 - **Audit Log**: Ghi nhận tất cả thao tác quan trọng (tạo, sửa, xóa, phê duyệt)
 
-### 9.3. Security Configuration (`ir.model.access.csv`)
+### 9.3. Security Configuration (`ir.access.csv`)
+
+Ba module dùng file `security/ir.access.csv` để cấp quyền CRUD cho `base.group_user` và `base.group_erp_manager`. Ví dụ:
 
 ```
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_nhan_su_phong_ban_user,access_nhan_su_phong_ban_user,model_nhan_su_phong_ban,group_user,1,0,0,0
-access_nhan_su_phong_ban_manager,access_nhan_su_phong_ban_manager,model_nhan_su_phong_ban,group_manager,1,1,1,1
-access_nhan_su_nhan_vien_user,access_nhan_su_nhan_vien_user,model_nhan_su_nhan_vien,group_user,1,0,0,0
-access_nhan_su_nhan_vien_hr,access_nhan_su_nhan_vien_hr,model_nhan_su_nhan_vien,group_hr,1,1,1,1
-access_qlkh_khach_hang_sale,access_qlkh_khach_hang_sale,model_qlkh_khach_hang,group_sale,1,1,1,1
-access_qlkh_quotation_sale,access_qlkh_quotation_sale,model_qlkh_quotation,group_sale,1,1,1,1
-access_van_ban_document_user,access_van_ban_document_user,model_van_ban_document,group_user,1,1,1,1
-access_van_ban_den_user,access_van_ban_den_user,model_van_ban_den,group_user,1,1,1,1
-access_van_ban_approval_approver,access_van_ban_approval_approver,model_van_ban_approval,group_approver,1,1,1,1
+id,name,model_id,group_id/id,operation,domain
+access_don_vi,don_vi.don_vi,don_vi,base.group_user,crud,
+access_hr_employee,nhan_su.hr_employee,hr.employee,base.group_user,crud,
+access_customer,qlkh.customer,qlkh.customer,base.group_user,crud,
+access_quotation,qlkh.quotation,qlkh.quotation,base.group_user,crud,
+access_contract,qlkh.contract,qlkh.contract,base.group_user,crud,
+access_van_ban_document_user,van_ban.document.user,van_ban.document,base.group_user,crud,
+access_van_ban_document_manager,van_ban.document.manager,van_ban.document,base.group_erp_manager,crud,
+access_van_ban_den_user,van_ban_den.user,van_ban_den,base.group_user,crud,
+access_van_ban_di_user,van_ban_di.user,van_ban_di,base.group_user,crud,
 ```
+
+Hiện tại dự án chủ yếu dùng quyền ở mức model, chưa định nghĩa record rule riêng trong module tùy chỉnh.
 
 ---
 

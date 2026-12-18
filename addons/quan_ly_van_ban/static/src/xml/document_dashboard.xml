@@ -3,63 +3,69 @@
     <t t-name="quan_ly_van_ban.document_dashboard_template">
         <div class="document-dashboard-container" t-ref="this.rootRef">
             <div class="dashboard-header">
-                <h1>Dashboard Quản lý Văn bản</h1>
+                <h1>Dashboard Quản lý văn bản</h1>
                 <div class="header-stats">
                     <div class="stat-card stat-card--main">
                         <span class="stat-label">Tổng văn bản</span>
                         <span class="stat-value" id="total_documents">-</span>
+                        <span class="stat-icon oi" data-icon="description"></span>
                     </div>
                     <div class="stat-card stat-card--main">
                         <span class="stat-label">Đang chờ duyệt</span>
                         <span class="stat-value" id="pending_docs">-</span>
+                        <span class="stat-icon oi" data-icon="hourglass_empty"></span>
                     </div>
                     <div class="stat-card stat-card--main">
                         <span class="stat-label">Đã duyệt</span>
                         <span class="stat-value" id="approved_docs">-</span>
+                        <span class="stat-icon oi" data-icon="check_circle"></span>
                     </div>
                     <div class="stat-card stat-card--main">
                         <span class="stat-label">Hoàn thành OCR</span>
                         <span class="stat-value" id="ocr_completed">-</span>
+                        <span class="stat-icon oi" data-icon="task"></span>
                     </div>
-                </div>
-                <div class="secondary-stats">
                     <div class="stat-card stat-card--secondary">
                         <span class="stat-label">Nháp</span>
                         <span class="stat-value" id="draft_docs">-</span>
+                        <span class="stat-icon oi" data-icon="edit"></span>
                     </div>
                     <div class="stat-card stat-card--secondary">
                         <span class="stat-label">Đã lưu trữ</span>
                         <span class="stat-value" id="archived_docs">-</span>
+                        <span class="stat-icon oi" data-icon="archive"></span>
                     </div>
                     <div class="stat-card stat-card--secondary">
                         <span class="stat-label">Văn bản đến</span>
                         <span class="stat-value" id="incoming_docs">-</span>
+                        <span class="stat-icon oi" data-icon="download"></span>
                     </div>
                     <div class="stat-card stat-card--secondary">
                         <span class="stat-label">Văn bản đi</span>
                         <span class="stat-value" id="outgoing_docs">-</span>
+                        <span class="stat-icon oi" data-icon="send"></span>
                     </div>
                 </div>
             </div>
             <div class="dashboard-grid">
                 <div class="chart-box">
-                    <h3>Văn bản theo Loại</h3>
+                    <h3>Văn bản theo loại</h3>
                     <canvas id="chart_doc_by_type"></canvas>
                 </div>
                 <div class="chart-box">
-                    <h3>Văn bản theo Trạng thái</h3>
+                    <h3>Văn bản theo trạng thái</h3>
                     <canvas id="chart_doc_status"></canvas>
                 </div>
                 <div class="chart-box">
-                    <h3>Văn bản Đến / Đi</h3>
+                    <h3>Văn bản đến và đi</h3>
                     <canvas id="chart_incoming_outgoing"></canvas>
                 </div>
                 <div class="chart-box">
-                    <h3>Tỷ lệ Phê duyệt</h3>
+                    <h3>Tỷ lệ phê duyệt</h3>
                     <div id="gauge_approval" class="gauge-container"></div>
                 </div>
                 <div class="chart-box">
-                    <h3>Tài liệu có OCR AI</h3>
+                    <h3>Tài liệu đã xử lý OCR bằng AI</h3>
                     <canvas id="chart_ai_summary"></canvas>
                 </div>
                 <div class="chart-box">

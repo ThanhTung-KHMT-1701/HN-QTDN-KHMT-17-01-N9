@@ -3,50 +3,54 @@
     <t t-name="nhan_su.hr_dashboard_template">
         <div class="hr-dashboard-container" t-ref="this.rootRef">
             <div class="dashboard-header">
-                <h1>Dashboard Quản lý Nhân sự</h1>
+                <h1>Dashboard Quản lý nhân sự</h1>
                 <div class="header-stats">
                     <div class="stat-card">
                         <span class="stat-label">Tổng nhân viên</span>
                         <span class="stat-value" id="total_employees">-</span>
+                        <span class="stat-icon oi" data-icon="group"></span>
                     </div>
                     <div class="stat-card">
                         <span class="stat-label">Tuổi trung bình</span>
                         <span class="stat-value" id="avg_age">-</span>
+                        <span class="stat-icon oi" data-icon="cake"></span>
                     </div>
                     <div class="stat-card">
                         <span class="stat-label">Tổng chứng chỉ</span>
                         <span class="stat-value" id="total_certs">-</span>
+                        <span class="stat-icon oi" data-icon="workspace_premium"></span>
                     </div>
                     <div class="stat-card">
                         <span class="stat-label">Dự án đang gán</span>
                         <span class="stat-value" id="total_projects">-</span>
+                        <span class="stat-icon oi" data-icon="assignment"></span>
                     </div>
                 </div>
             </div>
 
             <div class="dashboard-grid">
                 <div class="chart-box">
-                    <h3>Nhân viên theo Đơn vị</h3>
+                    <h3>Nhân viên theo đơn vị</h3>
                     <canvas id="chart_emp_by_dept"></canvas>
                 </div>
 
                 <div class="chart-box">
-                    <h3>Nhân viên theo Chức vụ</h3>
+                    <h3>Nhân viên theo chức vụ</h3>
                     <canvas id="chart_emp_by_pos"></canvas>
                 </div>
 
                 <div class="chart-box">
-                    <h3>Phân bố Chứng chỉ</h3>
+                    <h3>Phân bố chứng chỉ</h3>
                     <canvas id="chart_certs"></canvas>
                 </div>
 
                 <div class="chart-box">
-                    <h3>Tuổi Trung bình</h3>
+                    <h3>Tuổi trung bình</h3>
                     <div id="gauge_age" class="gauge-container"></div>
                 </div>
 
                 <div class="chart-box">
-                    <h3>Gán Dự án</h3>
+                    <h3>Gán dự án</h3>
                     <canvas id="chart_projects"></canvas>
                 </div>
 

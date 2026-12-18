@@ -4,7 +4,7 @@
         <!-- Menu gốc -->
         <menuitem
             id="menu_root"
-            name="Quản Lý Nhân Sự"
+            name="Quản lý nhân sự"
             sequence="0"
         />
           

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <t t-name="nhan_su.ChatbotSystray">
+        <t t-if="this.state.enabled">
+            <t t-custom-portal="'body'">
+                <button
+                    type="button"
+                    class="btn btn-primary o_nhan_su_chatbot_fab shadow-lg"
+                    title="Trợ lý hỏi thông tin nhân sự"
+                    aria-label="Trợ lý hỏi thông tin nhân sự"
+                    t-on-click="() => this.openChatbot()"
+                    data-available-offline="">
+                    <i class="oi" data-icon="chat_bubble" role="img" aria-hidden="true"/>
+                </button>
+            </t>
+        </t>
+    </t>
+
+    <t t-name="nhan_su.ChatbotDialog" t-inherit="web.Dialog" t-inherit-mode="primary">
+        <xpath expr="//t[@t-call-slot='default']" position="replace">
+            <div class="o_nhan_su_chatbot">
+                <div class="o_nhan_su_chatbot_messages">
+                    <t t-foreach="this.state.messages" t-as="message" t-key="message.id">
+                        <div
+                            class="o_nhan_su_chatbot_message"
+                            t-att-class="message.role === 'user' ? 'o_nhan_su_chatbot_message_user' : 'o_nhan_su_chatbot_message_bot'">
+                            <t t-out="message.content"/>
+                        </div>
+                    </t>
+                    <div t-if="this.state.loading" class="o_nhan_su_chatbot_message o_nhan_su_chatbot_message_bot">
+                        <span class="o_nhan_su_chatbot_typing">Đang trả lời…</span>
+                    </div>
+                </div>
+                <div t-if="this.state.error" class="o_nhan_su_chatbot_error alert alert-danger py-1 px-2 mb-0">
+                    <t t-out="this.state.error"/>
+                </div>
+                <div class="o_nhan_su_chatbot_input d-flex gap-2 align-items-end">
+                    <textarea
+                        class="o_nhan_su_chatbot_textarea form-control"
+                        rows="2"
+                        placeholder="Nhập câu hỏi về thông tin nhân sự…"
+                        t-model.proxy="this.state.draft"
+                        t-on-keydown="(ev) => this.onKeydown(ev)"/>
+                    <button
+                        type="button"
+                        class="btn btn-primary o_nhan_su_chatbot_send"
+                        title="Gửi câu hỏi"
+                        aria-label="Gửi câu hỏi"
+                        t-att-disabled="this.state.loading or !this.state.draft.trim()"
+                        t-on-click="() => this.send()"
+                        data-available-offline="">
+                        <i class="oi" data-icon="send" role="img" aria-hidden="true"/>
+                    </button>
+                </div>
+            </div>
+        </xpath>
+        <xpath expr="//header[hasclass('modal-header')]" position="inside">
+            <button
+                type="button"
+                class="btn btn-link o_nhan_su_chatbot_clear me-4"
+                title="Xóa lịch sử trò chuyện"
+                aria-label="Xóa lịch sử trò chuyện"
+                t-on-click="() => this.clearHistory()"
+                data-available-offline="">
+                <i class="oi" data-icon="delete" role="img" aria-hidden="true"/>
+            </button>
+        </xpath>
+    </t>
+
+</templates>

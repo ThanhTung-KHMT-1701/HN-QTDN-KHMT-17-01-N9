@@ -114,32 +114,18 @@ export class VanBanDashboard extends Component {
             id: "centerText_" + Math.random().toString(36).substr(2, 6),
             afterDraw: function (chart) {
                 const ctx = chart.ctx;
-                const width = chart.width;
-                const height = chart.height;
-
+                const arc = chart.getDatasetMeta(0).data[0];
+                if (!arc) return;
+                const cx = arc.x, cy = arc.y;
                 ctx.save();
-                ctx.font = "700 20px Inter, ui-sans-serif, system-ui";
-                const bigTextMetrics = ctx.measureText(value);
-                const bigTextHeight = bigTextMetrics.actualBoundingBoxAscent + bigTextMetrics.actualBoundingBoxDescent;
-
-                ctx.font = "400 12px Inter, ui-sans-serif, system-ui";
-                const smallTextMetrics = ctx.measureText(label || "Tổng");
-                const smallTextHeight = smallTextMetrics.actualBoundingBoxAscent + smallTextMetrics.actualBoundingBoxDescent;
-
-                const totalTextHeight = bigTextHeight + smallTextHeight + 4;
-                const centerY = height / 2;
-                const startY = centerY - totalTextHeight / 2 + bigTextHeight / 2;
-
-                ctx.font = "700 20px Inter, ui-sans-serif, system-ui";
-                ctx.fillStyle = "#0f172a";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
-                ctx.fillText(value, width / 2, startY);
-
+                ctx.font = "700 20px Inter, ui-sans-serif, system-ui";
+                ctx.fillStyle = "#0f172a";
+                ctx.fillText(value, cx, cy - 10);
                 ctx.font = "400 12px Inter, ui-sans-serif, system-ui";
                 ctx.fillStyle = "#64748b";
-                ctx.fillText(label || "Tổng", width / 2, startY + bigTextHeight / 2 + smallTextHeight / 2 + 4);
-
+                ctx.fillText(label || "Tổng", cx, cy + 12);
                 ctx.restore();
             },
         };
@@ -210,7 +196,7 @@ export class VanBanDashboard extends Component {
         this.charts.inOutChart = new Chart(ctx, {
             type: "doughnut",
             data: {
-                labels: ["Văn bản Đến", "Văn bản Đi"],
+                labels: ["Văn bản đến", "Văn bản đi"],
                 datasets: [{
                     data: values,
                     backgroundColor: ["#10b981", "#f97316"],
@@ -230,7 +216,7 @@ export class VanBanDashboard extends Component {
         this.charts.aiChart = new Chart(ctx, {
             type: "bar",
             data: {
-                labels: ["Có OCR", "Chưa OCR"],
+                labels: ["Đã xử lý OCR", "Chưa xử lý OCR"],
                 datasets: [{
                     label: "Số văn bản",
                     data: [aiDocs, totalDocs - aiDocs],

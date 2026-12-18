@@ -21,7 +21,7 @@ class AIHelper:
     def __init__(self):
         self.api_key = config.gemini_api_key
         self.model = config.gemini_model
-        self._base_url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+        self._base_url = f"{config.gemini_api_base_url}/models/{self.model}:generateContent"
     
     def _call_gemini(self, prompt: str, max_tokens: int = 500) -> str:
         """Gọi Gemini API"""
