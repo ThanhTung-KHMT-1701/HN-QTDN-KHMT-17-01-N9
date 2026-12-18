@@ -14,7 +14,7 @@ from google_helper import GoogleHelper
 from agent_helper import AgentHelper
 
 # ============ CẤU HÌNH MẶC ĐỊNH (ĐỌC TỪ CONFIG) ============
-# Các giá trị này sẽ được lấy từ config.json thay vì hardcode
+# Các giá trị này được lấy từ file .env
 # ===========================================================
 
 # Tạo văn bản mẫu dài để test tóm tắt
