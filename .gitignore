@@ -1,6 +1,15 @@
 /smart_biz_services/config.json
 .env
 
+.local
+.thanhtung
+
+.cursor
+.gemini
+.vscode
+.agent
+.claude
+
 # sphinx build directories
 _build/
 
