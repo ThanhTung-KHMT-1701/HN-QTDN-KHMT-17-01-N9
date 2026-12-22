@@ -1,13 +1,12 @@
-import { Dialog, dialogProps } from "@web/core/dialog/dialog";
+import { Component, onMounted, onPatched, proxy, signal, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
-import { proxy, t, useProps } from "@odoo/owl";
 
 const GREETING = _t(
     "Xin chào! Tôi có thể giúp bạn tra cứu thông tin trong kho văn bản: danh sách văn bản, loại văn bản, trạng thái duyệt, văn bản đến/đi, thư mục, khách hàng liên quan, nội dung OCR và tóm tắt AI."
 );
 
-// Lịch sử chat lưu ở localStorage để mở lại dialog vẫn tiếp tục được hội thoại
+// Lịch sử chat lưu ở localStorage để mở lại panel vẫn tiếp tục được hội thoại
 const HISTORY_KEY = "quan_ly_van_ban.chatbot.history";
 const MAX_SAVED_MESSAGES = 50;
 
@@ -20,20 +19,21 @@ function loadHistory() {
     }
 }
 
+/**
+ * Panel trợ lý ảo nổi, KHÔNG dùng Dialog modal để người dùng vẫn thao tác
+ * bình thường với các chức năng khác của hệ thống khi đang mở chat.
+ */
+export class ChatbotPanel extends Component {
+    static template = "quan_ly_van_ban.ChatbotPanel";
 
-export class ChatbotDialog extends Dialog {
-    static template = "quan_ly_van_ban.ChatbotDialog";
-    static components = { ...Dialog.components };
-    static propsSchema = {
-        ...dialogProps,
-        slots: t.any().optional(),
-        size: t.selection(["sm", "md", "lg", "xl", "fs", "fullscreen"]).optional("sm"),
-    };
+    props = useProps({
+        onClose: t.function().optional(() => () => {}),
+    });
 
-    props = useProps(ChatbotDialog.propsSchema);
+    messagesRef = signal.ref();
+    inputRef = signal.ref();
 
     setup() {
-        super.setup();
         const history = loadHistory();
         this.state = proxy({
             messages: history || [{ id: 1, role: "assistant", content: GREETING }],
@@ -41,7 +41,15 @@ export class ChatbotDialog extends Dialog {
             loading: false,
             error: "",
         });
-        this.scrollToBottom();
+        onMounted(() => {
+            this.scrollToBottom();
+            this.inputRef()?.focus();
+        });
+        onPatched(() => this.scrollToBottom());
+    }
+
+    close() {
+        this.props.onClose();
     }
 
     saveHistory() {
@@ -67,7 +75,7 @@ export class ChatbotDialog extends Dialog {
     }
 
     scrollToBottom() {
-        const container = document.querySelector(".o_van_ban_chatbot_messages");
+        const container = this.messagesRef();
         if (container) {
             container.scrollTop = container.scrollHeight;
         }
@@ -106,6 +114,7 @@ export class ChatbotDialog extends Dialog {
             this.state.loading = false;
         }
     }
+
     clearHistory() {
         this.state.messages = [{ id: Date.now(), role: "assistant", content: GREETING }];
         this.state.error = "";

@@ -1,11 +1,25 @@
-// Chatbot văn bản: bong bóng nổi + cửa sổ chat kiểu Messenger
-.o_van_ban_chatbot_fab {
+// Chatbot văn bản: nút bong bóng nổi + panel chat kiểu Messenger
+// Panel là lớp nổi KHÔNG modal: mở chat vẫn thao tác được với phần màn hình còn lại.
+.o_van_ban_chatbot_root {
     position: fixed;
     right: 24px;
     bottom: 24px;
     z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none;
+
+    > * {
+        pointer-events: auto;
+    }
+}
+
+.o_van_ban_chatbot_fab {
     width: 56px;
     height: 56px;
+    flex-shrink: 0;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -28,30 +42,43 @@
 }
 
 @media (max-width: 575.98px) {
-    .o_van_ban_chatbot_fab {
+    .o_van_ban_chatbot_root {
         right: 16px;
         bottom: 16px;
     }
 }
 
-.o_van_ban_chatbot_modal {
+.o_van_ban_chatbot_panel {
+    display: flex;
+    flex-direction: column;
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    height: 70vh;
+    max-height: 560px;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
     animation: o_van_ban_chatbot_pop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
     transform-origin: bottom right;
-    .modal-content {
-        border-radius: 16px;
+}
+
+.o_van_ban_chatbot_header {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border-bottom: 1px solid #e4e6eb;
+
+    .o_van_ban_chatbot_title {
+        flex-grow: 1;
+        font-size: 1rem;
+        font-weight: 700;
+        white-space: nowrap;
         overflow: hidden;
-    }
-
-    .modal-header {
-        align-items: center;
-        padding: 10px 16px;
-        background: #ffffff;
-        border-bottom: 1px solid #e4e6eb;
-
-        .modal-title {
-            font-size: 1rem;
-            font-weight: 700;
-        }
+        text-overflow: ellipsis;
     }
 }
 
@@ -75,10 +102,10 @@
 
 .o_van_ban_chatbot {
     display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
     flex-direction: column;
     gap: 10px;
-    height: 60vh;
-    max-height: 560px;
     background: #ffffff;
 
     .o_van_ban_chatbot_messages {
@@ -87,7 +114,7 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        padding: 6px 2px;
+        padding: 6px 12px;
     }
 
     .o_van_ban_chatbot_row {
@@ -146,6 +173,7 @@
     }
 
     .o_van_ban_chatbot_error {
+        margin: 0 12px;
         font-size: 0.85rem;
     }
 
@@ -154,7 +182,7 @@
         flex-shrink: 0;
         align-items: flex-end;
         gap: 8px;
-        padding: 8px 4px 2px;
+        padding: 8px 12px 10px;
         border-top: 1px solid #e4e6eb;
     }
 
@@ -217,9 +245,12 @@
     }
 }
 
-.o_van_ban_chatbot_clear {
+.o_van_ban_chatbot_clear,
+.o_van_ban_chatbot_close {
     color: inherit;
     opacity: 0.7;
+    padding: 4px;
+    line-height: 1;
 
     &:hover,
     &:focus {
@@ -228,7 +259,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .o_van_ban_chatbot_modal {
+    .o_van_ban_chatbot_panel {
         animation: none;
     }
 
