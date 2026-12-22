@@ -1,0 +1,10 @@
+01. Trong dashboard "Quản lý nhân sự":
++ Phần "gap" giữa các items nhân sự theo chiều dọc, chiều ngang không bằng nhau
++ Phần trạng thái "Đang làm" cần hiển thị rõ ràng hơn bằng màu sắc và phần background, border-gap tương ứng.
+
+
+02. Phần trợ lý ảo, hiện tại đang chặn người dùng thao tác những chức năng khác, cần cho phép người dùng trải nghiệm tốt hơn.
+
+03. Trong dashboard "Quản lý khách hàng":
++ Phần cột "trạng thái" cần hiển thị rõ ràng hơn, theo màu, theo icon dễ nhận diện
++ Phần trạng thái nên ưu tiên các trạng thái: văn bản khẩn, văn bản đến, văn bản đi.
